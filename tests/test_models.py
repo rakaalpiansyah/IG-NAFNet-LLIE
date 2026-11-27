@@ -53,3 +53,33 @@ def test_load_model_roundtrip(tmp_path: Path):
     loaded = load_model(cfg, ckpt_path, device="cpu")
     x = torch.rand(1, 3, 64, 64)
     assert torch.allclose(enhance_image(model, x), enhance_image(loaded, x), atol=1e-6)
+
+
+def test_zero_dce_and_retinexformer_behaviors():
+    from models.baselines.retinexformer import Retinexformer
+    from models.baselines.zero_dce import ZeroDCE
+
+    x = torch.rand(2, 3, 128, 128)
+    zdce = ZeroDCE(num_filters=32, iterations=8)
+    out_only = zdce(x)
+    assert isinstance(out_only, torch.Tensor) and out_only.shape == (2, 3, 128, 128)
+
+    enh, curves = zdce(x, return_curves=True)
+    assert enh.shape == (2, 3, 128, 128)
+    assert curves.shape == (2, 24, 128, 128)
+    (enh.sum() + curves.sum()).backward()
+
+    rformer = Retinexformer(in_channels=3, out_channels=3, n_feat=32, stage=1, num_blocks=(1, 1, 2))
+    n_params = sum(p.numel() for p in rformer.parameters())
+    assert n_params < 3_000_000
+    ry = rformer(x)
+    assert ry.shape == (2, 3, 128, 128)
+    ry.sum().backward()
+
+    for mtype in ("zero_dce", "nafnet", "retinexformer", "ig_nafnet"):
+        m = build_model({"model": {"type": mtype}})
+        for h, w in [(131, 197), (15, 17)]:
+            res = enhance_image(m, torch.rand(1, 3, h, w), pad_mod=8)
+            assert res.shape == (1, 3, h, w)
+            assert 0.0 <= float(res.min()) <= float(res.max()) <= 1.0
+

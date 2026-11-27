@@ -8,6 +8,8 @@ import torch.nn as nn
 
 from data.lol_dataset import pad_to_multiple, unpad_tensor
 from models.baselines.nafnet import NAFNet
+from models.baselines.retinexformer import Retinexformer
+from models.baselines.zero_dce import ZeroDCE
 from models.ig_nafnet import IG_NAFNet
 
 
@@ -30,6 +32,20 @@ def build_model(cfg: dict[str, Any]) -> nn.Module:
             middle_blk_num=mcfg.get("middle_blk_num", 4),
             enc_blk_nums=tuple(mcfg.get("enc_blk_nums", (2, 2, 4))),
             dec_blk_nums=tuple(mcfg.get("dec_blk_nums", (2, 2, 2))),
+        )
+    if mtype == "zero_dce":
+        return ZeroDCE(
+            in_channels=mcfg.get("in_channels", 3),
+            num_filters=mcfg.get("num_filters", 32),
+            iterations=mcfg.get("iterations", 8),
+        )
+    if mtype == "retinexformer":
+        return Retinexformer(
+            in_channels=mcfg.get("in_channels", 3),
+            out_channels=mcfg.get("out_channels", 3),
+            n_feat=mcfg.get("n_feat", 32),
+            stage=mcfg.get("stage", 1),
+            num_blocks=tuple(mcfg.get("num_blocks", (1, 1, 2))),
         )
     raise ValueError(f"Unsupported model type: {mtype}")
 
@@ -59,4 +75,4 @@ def enhance_image(model: nn.Module, tensor: torch.Tensor, pad_mod: int = 8) -> t
     return restored.squeeze(0) if was_3d else restored
 
 
-__all__ = ["IG_NAFNet", "NAFNet", "build_model", "load_model", "enhance_image"]
+__all__ = ["IG_NAFNet", "NAFNet", "ZeroDCE", "Retinexformer", "build_model", "load_model", "enhance_image"]
