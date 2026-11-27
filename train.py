@@ -154,6 +154,11 @@ def run_training(args: argparse.Namespace) -> dict[str, Any]:
     clip_grad = float(tcfg.get("clip_grad", 1.0))
     save_every = int(tcfg.get("save_every", 5))
     max_steps = getattr(args, "max_steps", None)
+    print(
+        f"Training {cfg.get('experiment_name')} on {device} (AMP={use_amp}) "
+        f"| epochs {start_epoch}->{stop_epoch} | train={len(train_ds)}, val={len(val_ds)}",
+        flush=True,
+    )
 
     last_epoch = start_epoch - 1
     for epoch in range(start_epoch, stop_epoch + 1):
@@ -251,6 +256,12 @@ def run_training(args: argparse.Namespace) -> dict[str, Any]:
                 },
                 out_dir / "last.pth",
             )
+        print(
+            f"Epoch {epoch:03d}/{stop_epoch:03d} | train_loss={avg_train_loss:.4f} | "
+            f"val_loss={avg_val_loss:.4f} | val_psnr={avg_val_psnr:.2f} dB | "
+            f"lr={curr_lr:.2e} | best={best_metric:.4f}",
+            flush=True,
+        )
         last_epoch = epoch
 
     if (out_dir / "history.csv").is_file():
