@@ -4,6 +4,16 @@ Restorasi simultan dan reduksi noise citra minim cahaya (*low-light image enhanc
 
 Repositori Resmi: https://github.com/rakaalpiansyah/IG-NAFNet-LLIE.git
 
+## Peta Branch & Dokumentasi per Pertemuan
+
+Agar artefak Tugas Terstruktur (TS) dan UAS tertata rapi sesuai tahapan juknis:
+
+| Pertemuan | Branch & Tag | Fokus Luaran | Dokumentasi Khusus |
+| :--- | :--- | :--- | :--- |
+| **Minggu ke-13 (TS)** | [`week-13-implementation`](https://github.com/rakaalpiansyah/IG-NAFNet-LLIE/tree/week-13-implementation) (`v1.0-week13-ts`) | Source code modular, unit test offline, split terkunci `435/50`, model awal `E1`, `E2`, `E5` | [Minggu 13: Implementasi](docs/Minggu_13_Implementasi.md) |
+| **Minggu ke-14 (UAS)** | [`week-14-evaluation`](https://github.com/rakaalpiansyah/IG-NAFNet-LLIE/tree/week-14-evaluation) (`v1.1-week14-eval`) | Training penuh 150 epoch `E1`-`E5`, evaluasi `eval15`, studi ablasi, analisis kasus gagal | [Minggu 14: Hasil & Analisis](docs/Minggu_14_Hasil_Eksperimen_dan_Analisis.md) |
+| **Utama (`main`)** | [`main`](https://github.com/rakaalpiansyah/IG-NAFNet-LLIE) | Sinkronisasi kode terbaru & tautan seluruh capaian proyek | [README.md](README.md) |
+
 ## Struktur Kode
 
 - `configs/`: konfigurasi terkunci untuk 5 skenario eksperimen (`e1_zero_dce.yaml` hingga `e5_ig_nafnet_ycbcr.yaml`).
@@ -58,3 +68,18 @@ Profil `IG-NAFNet` (`E5`): `3.2293M` parameter, `9.6263 GFLOPs` (input `256 x 25
 
 ![Kurva Konvergensi E5 IG-NAFNet](assets/week13/e5_ig_nafnet_curves.png)
 ![Perbandingan Zoom-In 3x Validasi E5](assets/week13/e5_val_zoom_comparison.png)
+
+## Hasil Evaluasi Final Minggu ke-14 (LOL-v1 `eval15`)
+
+Pelatihan penuh hingga `150` epoch (`E2`-`E5`) serta evaluasi tunggal `eval15` mengonfirmasi keunggulan kombinasi `IG-NAFNet + YCbCr Decoupled Loss` (`E5`):
+
+| Eksperimen | Model & Loss | Epoch | Params (M) | FLOPs (G) | Latency (ms) | PSNR `eval15` (dB) | SSIM `eval15` | LPIPS `eval15` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **E1** | `ZeroDCE` (Non-ref) | 50 | `0.0794` | `5.1905` | `11.431` | `13.3858` | `0.4612` | `0.5824` |
+| **E2** | `NAFNet-w32` (L1 RGB) | 150 | `3.0846` | `8.4855` | `31.250` | `20.5158` | `0.7670` | `0.2454` |
+| **E3** | `Retinexformer` (L1 RGB) | 150 | `1.3083` | `12.4560` | `41.293` | `20.6750` | `0.7687` | `0.2293` |
+| **E4** | `IG-NAFNet` (Charb RGB) | 150 | `3.2293` | `9.6263` | `34.113` | `20.5731` | `0.7671` | `0.2450` |
+| **E5** | **`IG-NAFNet` (YCbCr)** | 150 | `3.2293` | `9.6263` | `39.678` | **`20.7185`** | **`0.7921`** | **`0.2167`** |
+
+![Grafik Ablasi E1-E5 eval15](assets/week14/ablation_bar_eval15.png)
+![Perbandingan Kualitatif E1-E5 eval15](assets/week14/qualitative_e1_to_e5_bookshelf.png)
