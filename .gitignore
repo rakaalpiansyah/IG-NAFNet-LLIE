@@ -22,4 +22,5 @@ kaggle.json
 data/raw/
 outputs/
 runs/
+*.zip
 *.log

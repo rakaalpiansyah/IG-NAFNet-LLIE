@@ -43,3 +43,18 @@ python evaluate.py --config configs/e5_ig_nafnet_ycbcr.yaml --ckpt /kaggle/worki
 ```
 
 6. Untuk demo interaktif presentasi UAS (**Sprint 2**, Minggu ke-15 hingga ke-16), server web FastAPI dan antarmuka dark-optics kustom akan menggunakan kontrak `load_model` dan `enhance_image` dari repositori ini dengan bobot `.pth` lokal hasil unduhan dari Kaggle Output.
+
+## Hasil Model Awal Minggu ke-13 (Validasi 50 Citra LOL-v1)
+
+Dataset `our485/` dibekukan deterministik (`seed=42`) ke `splits/lol_v1_split.json` (`435` train / `50` val), sedangkan `eval15` tetap terkunci hingga evaluasi akhir Minggu ke-14. Ringkasan pelatihan awal pada GPU Kaggle:
+
+| Eksperimen | Model & Loss | Epoch Dijalankan | Val Loss Terbaik | Val PSNR Terbaik (dB) | Epoch Terakhir | Status Lanjutan Minggu ke-14 |
+| :--- | :--- | :---: | :---: | :---: | :---: | :--- |
+| **E1** | `ZeroDCE` (Non-reference) | 50 / 50 | `0.5255` (ep 47) | `16.1729` (ep 1) | `12.9502 dB` (`loss=0.5388`) | Selesai (baseline non-denoiser terverifikasi) |
+| **E2** | `NAFNet-w32` (L1 RGB) | 50 / 150 | `0.0939` (ep 50) | `20.3658` (ep 44) | `20.3411 dB` (`lr=1.50e-4`) | Lanjut `--resume` ke epoch 150 |
+| **E5** | `IG-NAFNet` (YCbCr Decoupled) | 25 / 150 | `0.1163` (ep 23) | `20.1040` (ep 20, `SSIM=0.7992`) | `19.8654 dB` (`lr=1.87e-4`) | Lanjut `--resume` ke epoch 150 |
+
+Profil `IG-NAFNet` (`E5`): `3.2293M` parameter, `9.6263 GFLOPs` (input `256 x 256`), waktu inferensi `39.885 ms`.
+
+![Kurva Konvergensi E5 IG-NAFNet](assets/week13/e5_ig_nafnet_curves.png)
+![Perbandingan Zoom-In 3x Validasi E5](assets/week13/e5_val_zoom_comparison.png)
