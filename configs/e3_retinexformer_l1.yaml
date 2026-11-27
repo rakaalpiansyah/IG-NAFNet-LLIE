@@ -1,0 +1,38 @@
+experiment_name: e3_retinexformer_l1
+
+model:
+  type: retinexformer
+  in_channels: 3
+  out_channels: 3
+  n_feat: 32
+  stage: 1
+  num_blocks: [1, 1, 2]
+
+data:
+  patch_size: 128
+  batch_size: 8
+  grad_accum: 1
+  num_workers: 2
+  pad_mod: 8
+
+loss:
+  type: l1
+
+optimizer:
+  type: adamw
+  lr: 2.0e-4
+  weight_decay: 1.0e-4
+  betas: [0.9, 0.999]
+
+scheduler:
+  type: cosine
+  T_max: 150
+  eta_min: 1.0e-6
+
+training:
+  epochs: 150
+  seed: 42
+  clip_grad: 1.0
+  save_every: 5
+  checkpoint_metric: val_psnr
+  checkpoint_mode: max

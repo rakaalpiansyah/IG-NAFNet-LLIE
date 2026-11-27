@@ -1,0 +1,43 @@
+experiment_name: e5_ig_nafnet_ycbcr
+
+model:
+  type: ig_nafnet
+  in_channels: 3
+  width: 32
+  enc_blk_nums: [2, 2, 4]
+  middle_blk_num: 4
+  dec_blk_nums: [2, 2, 2]
+  prior_channels: 32
+
+data:
+  patch_size: 128
+  batch_size: 8
+  grad_accum: 1
+  num_workers: 2
+  pad_mod: 8
+
+loss:
+  type: ycbcr_decoupled
+  eps: 1.0e-3
+  w_charb: 1.0
+  alpha_y: 0.1
+  beta_cbcr: 0.05
+
+optimizer:
+  type: adamw
+  lr: 2.0e-4
+  weight_decay: 1.0e-4
+  betas: [0.9, 0.999]
+
+scheduler:
+  type: cosine
+  T_max: 150
+  eta_min: 1.0e-6
+
+training:
+  epochs: 150
+  seed: 42
+  clip_grad: 1.0
+  save_every: 5
+  checkpoint_metric: val_psnr
+  checkpoint_mode: max

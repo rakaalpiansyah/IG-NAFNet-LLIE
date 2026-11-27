@@ -1,0 +1,25 @@
+# Python environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Execution scratch & secrets
+.superpowers/
+.env
+.env.*
+kaggle.json
+*.pem
+*.key
+
+# Model weights, raw datasets, and experiment outputs
+*.pth
+*.pt
+*.ckpt
+*.onnx
+data/raw/
+outputs/
+runs/
+*.log
