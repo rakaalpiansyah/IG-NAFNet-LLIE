@@ -129,10 +129,14 @@ def run_training(args: argparse.Namespace) -> dict[str, Any]:
 
     resume_arg = getattr(args, "resume", "none")
     ckpt_to_load: Path | None = None
-    if resume_arg == "auto" and (out_dir / "last.pth").is_file():
-        ckpt_to_load = out_dir / "last.pth"
-    elif resume_arg not in ("none", "auto", None) and Path(resume_arg).is_file():
-        ckpt_to_load = Path(resume_arg)
+    if resume_arg == "auto":
+        if (out_dir / "last.pth").is_file():
+            ckpt_to_load = out_dir / "last.pth"
+    elif resume_arg not in ("none", None, ""):
+        candidate = Path(resume_arg)
+        if not candidate.is_file():
+            raise FileNotFoundError(f"Explicit --resume checkpoint not found: {candidate}")
+        ckpt_to_load = candidate
 
     if ckpt_to_load is not None:
         ckpt = torch.load(ckpt_to_load, map_location=device, weights_only=False)

@@ -62,3 +62,13 @@ def test_ycbcr_loss_decreases_one_opt_step():
     opt.step()
     after = float(criterion(pred, target))
     assert after < before
+
+
+def test_zero_dce_loss_tiny_spatial_input_safe():
+    zdce = ZeroDCELoss(w_spa=1.0, w_exp=10.0, patch_size=16, mean_val=0.6, w_col=5.0, w_tva=200.0)
+    low = torch.rand(1, 3, 8, 8)
+    enh = torch.rand(1, 3, 8, 8, requires_grad=True)
+    curves = torch.zeros(1, 24, 8, 8, requires_grad=True)
+    loss = zdce(low, enh, curves)
+    assert torch.isfinite(loss)
+    loss.backward()

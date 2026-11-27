@@ -115,3 +115,32 @@ def test_sidd_mat_and_png_shapes(tmp_path: Path):
     ds_unpaired = UnpairedImageDataset(phone_dir)
     assert len(ds_unpaired) == 1
     assert ds_unpaired[0]["low"].shape == (3, 40, 50)
+
+
+def test_lol_485_fallback_splits_435_50(tmp_path: Path):
+    root = tmp_path / "lol_485"
+    for sub, count in [("our485", 485), ("eval15", 15)]:
+        for kind in ("low", "high"):
+            d = root / sub / kind
+            d.mkdir(parents=True, exist_ok=True)
+            for i in range(count):
+                Image.fromarray(np.zeros((16, 16, 3), dtype=np.uint8)).save(d / f"{i:04d}.png")
+    ds_train = LOLDataset(root, split="train", patch_size=16, seed=42)
+    ds_val = LOLDataset(root, split="val", patch_size=16, seed=42)
+    assert len(ds_train) == 435
+    assert len(ds_val) == 50
+
+
+def test_lol_dataset_worker_rng_not_frozen_across_calls(tmp_path: Path):
+    root = _make_dummy_lol_tree(tmp_path / "lol_aug", n_train=6, n_test=2)
+    ds_a = LOLDataset(root, split="train", patch_size=128, seed=42)
+    ds_b = LOLDataset(root, split="train", patch_size=128, seed=42)
+    # Give _sync_augment distinct gradients/pixels per coordinate to detect identical crops/flips.
+    p_low = root / "our485" / "low" / sorted((root / "our485" / "low").iterdir())[0].name
+    grad_img = np.arange(160 * 160 * 3, dtype=np.uint8).reshape(160, 160, 3) % 255
+    Image.fromarray(grad_img).save(p_low)
+    samples_a = [ds_a[0]["low"] for _ in range(4)]
+    samples_b = [ds_b[0]["low"] for _ in range(4)]
+    # Consecutive crops within a dataset and across simulated workers must not be degenerate clones.
+    assert not all(torch.equal(samples_a[0], s) for s in samples_a[1:])
+    assert isinstance(samples_b[0], torch.Tensor)

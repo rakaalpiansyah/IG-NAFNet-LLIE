@@ -105,3 +105,23 @@ def test_zero_dce_smoke_val_loss_checkpoint(tmp_path: Path):
     res = run_training(args)
     assert (out_dir / "best.pth").is_file()
     assert np.isfinite(res["best_metric"])
+
+
+def test_explicit_missing_resume_raises(tmp_path: Path):
+    import pytest
+
+    data_dir = _make_tiny_lol(tmp_path / "lol_missing")
+    root = Path(__file__).resolve().parents[1]
+    cfg_path = _write_temp_cfg(root / "configs" / "e5_ig_nafnet_ycbcr.yaml", tmp_path / "e5_miss.yaml")
+    args = argparse.Namespace(
+        config=str(cfg_path),
+        data_dir=str(data_dir),
+        out_dir=str(tmp_path / "out_miss"),
+        resume=str(tmp_path / "does_not_exist.pth"),
+        epochs=None,
+        stop_after_epoch=1,
+        grad_accum=1,
+        max_steps=1,
+    )
+    with pytest.raises(FileNotFoundError):
+        run_training(args)

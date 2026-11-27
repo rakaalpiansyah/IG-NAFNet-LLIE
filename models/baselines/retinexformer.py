@@ -41,7 +41,7 @@ class IGMSA(nn.Module):
         k = F.normalize(k, dim=-1, p=2)
         attn = torch.matmul(q, k.transpose(-2, -1)) * self.rescale
         attn = attn.softmax(dim=-1)
-        out_heads = torch.matmul(attn, v).permute(0, 1, 3, 2).reshape(b, n, -1)
+        out_heads = torch.matmul(attn, v).permute(0, 3, 1, 2).reshape(b, n, -1)
         out_spatial = self.proj(out_heads).transpose(1, 2).view(b, c, h, w)
         out_pos = self.pos_emb(v_raw.transpose(1, 2).view(b, -1, h, w))
         return out_spatial + out_pos

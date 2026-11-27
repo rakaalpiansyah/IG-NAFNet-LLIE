@@ -83,3 +83,24 @@ def test_zero_dce_and_retinexformer_behaviors():
             assert res.shape == (1, 3, h, w)
             assert 0.0 <= float(res.min()) <= float(res.max()) <= 1.0
 
+
+def test_igmsa_spatial_permutation_equivariance():
+    from models.baselines.retinexformer import IGMSA
+
+    torch.manual_seed(0)
+    attn = IGMSA(dim=64, num_heads=2).eval()
+    # Isolate pure attention projection by skipping local 3x3 pos_emb spatial conv.
+    with torch.no_grad():
+        for p in attn.pos_emb.parameters():
+            p.zero_()
+    x = torch.randn(1, 64, 4, 4)
+    illu = torch.randn(1, 64, 4, 4)
+    out = attn(x, illu)
+
+    perm = torch.randperm(16)
+    x_perm = x.flatten(2)[:, :, perm].view(1, 64, 4, 4)
+    illu_perm = illu.flatten(2)[:, :, perm].view(1, 64, 4, 4)
+    out_perm = attn(x_perm, illu_perm)
+    expected = out.flatten(2)[:, :, perm].view(1, 64, 4, 4)
+    assert torch.allclose(out_perm, expected, atol=1e-4)
+

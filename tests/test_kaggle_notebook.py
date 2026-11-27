@@ -14,10 +14,12 @@ def test_kaggle_notebook_thin_4_cells_and_clean():
     joined = "\n".join("".join(c["source"]) for c in nb["cells"])
     assert "https://github.com/rakaalpiansyah/IG-NAFNet-LLIE.git" in joined
     assert "/kaggle/input/lol-dataset" in joined
+    assert "python -m pytest" in joined
     assert "train.py" in joined
     assert "nn.Module" not in joined
     for forbidden in ("ghp_", "gho_", "AIza", "kaggle.json"):
         assert forbidden not in joined
+    assert (ROOT / "pytest.ini").is_file()
 
 
 def test_readme_complete_and_clean_prose():

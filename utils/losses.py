@@ -118,8 +118,9 @@ class _SpatialConsistencyLoss(nn.Module):
         k = self.kernels.to(device=org.device, dtype=torch.float32)
         org_mean = org.float().mean(dim=1, keepdim=True)
         enh_mean = enh.float().mean(dim=1, keepdim=True)
-        d_org = F.conv2d(F.avg_pool2d(org_mean, 4), k, padding=1)
-        d_enh = F.conv2d(F.avg_pool2d(enh_mean, 4), k, padding=1)
+        pool_k = max(1, min(4, org_mean.shape[-2], org_mean.shape[-1]))
+        d_org = F.conv2d(F.avg_pool2d(org_mean, pool_k), k, padding=1)
+        d_enh = F.conv2d(F.avg_pool2d(enh_mean, pool_k), k, padding=1)
         return ((d_org - d_enh) ** 2).mean()
 
 
@@ -153,7 +154,8 @@ class ZeroDCELoss(nn.Module):
             l_spa = self.spa(lo, enh)
 
             y_mean = enh.mean(dim=1, keepdim=True)
-            pooled = F.avg_pool2d(y_mean, self.patch_size)
+            eff_ps = max(1, min(self.patch_size, y_mean.shape[-2], y_mean.shape[-1]))
+            pooled = F.avg_pool2d(y_mean, eff_ps)
             l_exp = ((pooled - self.mean_val) ** 2).mean()
 
             mean_rgb = enh.mean(dim=(-2, -1))

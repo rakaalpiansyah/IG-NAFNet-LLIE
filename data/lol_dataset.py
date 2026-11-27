@@ -122,7 +122,7 @@ class LOLDataset(Dataset):
         self.root = resolve_lol_root(data_dir)
         self.split = split
         self.patch_size = patch_size
-        self.rng = random.Random(seed)
+        self.seed = seed
 
         if split == "test":
             self.pair_dir = self.root / "eval15"
@@ -133,8 +133,8 @@ class LOLDataset(Dataset):
             if split_file is not None and Path(split_file).is_file():
                 split_map = load_lol_split(split_file)
             else:
-                # Keep mini synthetic dev sets working while matching 435/50 on the 485-pair dataset.
-                eff_val = val_count if val_count is not None else min(50, max(1, len(all_names) // 10))
+                # Guarantee exact 435/50 split on the 485-pair LOL-v1 dataset even before --save-split.
+                eff_val = val_count if val_count is not None else (50 if len(all_names) >= 100 else max(1, len(all_names) // 4))
                 split_map = build_lol_split(self.pair_dir / "low", seed=seed, val_count=eff_val)
             self.filenames = split_map[split]
 
@@ -150,16 +150,17 @@ class LOLDataset(Dataset):
             high = F.pad(high.unsqueeze(0), (0, pad_w, 0, pad_h), mode="replicate").squeeze(0)
             _, h, w = low.shape
 
-        top = self.rng.randint(0, h - ps) if h > ps else 0
-        left = self.rng.randint(0, w - ps) if w > ps else 0
+        # Use PyTorch RNG so spawned DataLoader workers diverge cleanly per worker and epoch.
+        top = int(torch.randint(0, h - ps + 1, (1,)).item()) if h > ps else 0
+        left = int(torch.randint(0, w - ps + 1, (1,)).item()) if w > ps else 0
         low = low[:, top : top + ps, left : left + ps]
         high = high[:, top : top + ps, left : left + ps]
 
-        if self.rng.random() < 0.5:
+        if bool(torch.rand(1).item() < 0.5):
             low, high = low.flip(-1), high.flip(-1)
-        if self.rng.random() < 0.5:
+        if bool(torch.rand(1).item() < 0.5):
             low, high = low.flip(-2), high.flip(-2)
-        rot_k = self.rng.randint(0, 3)
+        rot_k = int(torch.randint(0, 4, (1,)).item())
         if rot_k:
             low = torch.rot90(low, rot_k, dims=(-2, -1))
             high = torch.rot90(high, rot_k, dims=(-2, -1))
