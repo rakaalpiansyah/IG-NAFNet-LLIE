@@ -52,7 +52,14 @@ Catatan keamanan repo publik: `.gitignore` memblokir `.env*`, `kaggle.json`, sel
 python evaluate.py --config configs/e5_ig_nafnet_ycbcr.yaml --ckpt /kaggle/working/outputs/e5_ig_nafnet/best.pth --data-dir /kaggle/input/lol-dataset --out-dir /kaggle/working/eval_e5 --split test --confirm-final-test
 ```
 
-6. Untuk demo interaktif presentasi UAS (**Sprint 2**, Minggu ke-15 hingga ke-16), server web FastAPI dan antarmuka dark-optics kustom akan menggunakan kontrak `load_model` dan `enhance_image` dari repositori ini dengan bobot `.pth` lokal hasil unduhan dari Kaggle Output.
+6. Untuk demo interaktif presentasi UAS (**Sprint 2**, Minggu ke-15 hingga ke-16), aplikasi web **Streamlit** (`app.py`) bertema gelap (*dark-optics*) akan menggunakan kontrak `load_model` dan `enhance_image` dari repositori ini dengan bobot `.pth` lokal hasil unduhan dari Kaggle Output.
+
+## Panduan Kerja Tim (4 Anggota Menuju UAS)
+
+Seluruh sisa tugas penutupan Minggu ke-14 (`NIQE` pada 40 foto malam smartphone) serta pengerjaan Minggu ke-15 hingga ke-16 (deployment **Streamlit** `app.py`, Final Pitch Deck, dan Laporan Akhir) diatur pada dokumen acuan berikut:
+- [Panduan Tugas, Kontrak Kode, dan Aturan Tim](docs/Panduan_Tugas_dan_Aturan_Tim.md): pembagian 4 peran tanpa konflik merge, kontrak fungsi `demo_service.py`, perintah uji, serta aturan kerja (`Plan -> Eksekusi -> Verifikasi -> Peer Review`).
+- [DESIGN.md](DESIGN.md): kontrak desain `dark-optics`, rasio kontras WCAG AA terverifikasi, konfigurasi `.streamlit/config.toml`, dan daftar larangan anti-slop untuk antarmuka Streamlit.
+- [Templat Pull Request](.github/PULL_REQUEST_TEMPLATE.md): daftar periksa wajib sebelum menggabungkan branch fitur (`feat/...`) ke `main`.
 
 ## Hasil Model Awal Minggu ke-13 (Validasi 50 Citra LOL-v1)
 
