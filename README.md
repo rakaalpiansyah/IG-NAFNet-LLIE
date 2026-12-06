@@ -31,8 +31,15 @@ Perangkat tanpa GPU NVIDIA menjalankan pengembangan kode dan seluruh verifikasi 
 py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --upgrade pip
 .\.venv\Scripts\python.exe -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-.\.venv\Scripts\python.exe -m pip install pyyaml numpy pillow scipy h5py matplotlib tqdm pytest lpips thop
+.\.venv\Scripts\python.exe -m pip install pyyaml numpy pillow scipy h5py matplotlib tqdm pytest lpips thop streamlit
 .\.venv\Scripts\python.exe -m pytest -v
+```
+
+Untuk menjalankan aplikasi demo interaktif Streamlit (**Sprint 2** UAS) secara lokal dengan bobot model di `outputs/minggu14/*/best.pth`:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-demo.txt
+.\.venv\Scripts\streamlit.exe run app.py
 ```
 
 Catatan keamanan repo publik: `.gitignore` memblokir `.env*`, `kaggle.json`, seluruh berkas bobot `.pth`/`.pt`, raw dataset, serta hasil run eksperimen.
