@@ -7,122 +7,252 @@ import streamlit as st
 
 DARK_OPTICS_CSS = """
 <style>
+  ::selection {
+    background: #FDE68A !important;
+    color: #000000 !important;
+  }
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #0B0C0E;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #27272A;
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #71717A;
+  }
   html, body, .stApp, [data-testid="stAppViewContainer"] {
     background-color: #000000 !important;
-    color: #FFFFFF !important;
+    color: #F4F4F5 !important;
     overflow-x: hidden !important;
   }
   [data-testid="stSidebar"] {
-    background-color: #09090B !important;
-    border-right: 1px solid #71717A;
+    background-color: #0B0C0E !important;
+    border-right: 1px solid #27272A;
   }
   [data-testid="stHeader"] {
     background-color: #000000 !important;
   }
-  .stMarkdown p, .stMarkdown li, label, .stCaption {
-    color: #D4D4D8 !important;
+  #MainMenu { visibility: hidden; }
+  footer { visibility: hidden; }
+  .stMarkdown p, .stMarkdown li, label {
+    color: #F4F4F5 !important;
   }
   [data-testid="stCaptionContainer"] p {
     color: #A1A1AA !important;
   }
+  h1 {
+    font-size: 1.65rem !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.02em !important;
+    color: #FFFFFF !important;
+    margin-bottom: 0.15rem !important;
+  }
+  h2, h3 {
+    font-size: 1.15rem !important;
+    font-weight: 600 !important;
+    color: #FFFFFF !important;
+  }
   .stButton > button {
     min-height: 44px !important;
     border: 1px solid #71717A !important;
-    background-color: #111115 !important;
-    color: #FFFFFF !important;
+    background-color: #14161A !important;
+    color: #F4F4F5 !important;
     border-radius: 6px !important;
     font-weight: 600 !important;
+    transition: background-color 150ms ease, border-color 150ms ease;
+  }
+  .stButton > button:hover {
+    background-color: #1D2026 !important;
+    border-color: #F4F4F5 !important;
   }
   .stButton > button[kind="primary"] {
     background-color: #FDE68A !important;
     color: #000000 !important;
     border: 1px solid #FDE68A !important;
   }
-  button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
-    outline: 2px solid #93C5FD !important;
+  .stButton > button[kind="primary"]:hover {
+    background-color: #FCD34D !important;
+    color: #000000 !important;
+  }
+  button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focus-visible {
+    outline: 2px solid #FDE68A !important;
     outline-offset: 2px !important;
   }
   [role="tab"] {
     min-height: 44px !important;
-    color: #D4D4D8 !important;
+    color: #A1A1AA !important;
+    font-weight: 600 !important;
+    transition: color 150ms ease;
   }
   [role="tab"][aria-selected="true"] {
-    color: #93C5FD !important;
-    border-bottom-color: #93C5FD !important;
+    color: #FDE68A !important;
+    border-bottom-color: #FDE68A !important;
   }
-  [data-testid="stMetric"] {
-    background-color: #09090B;
-    border: 1px solid #71717A;
+  .ig-telemetry {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    background-color: #0B0C0E;
+    border: 1px solid #27272A;
     border-radius: 6px;
-    padding: 10px 12px;
+    margin: 10px 0 14px 0;
+    overflow: hidden;
   }
-  [data-testid="stMetricLabel"] p {
-    color: #A1A1AA !important;
-    font-size: 0.82rem !important;
-    white-space: normal !important;
+  .ig-tel-cell {
+    padding: 10px 14px;
+    border-right: 1px solid #27272A;
+    min-width: 0;
   }
-  [data-testid="stMetricValue"],
-  [data-testid="stMetricValue"] > div {
-    color: #FFFFFF !important;
-    font-family: ui-monospace, Consolas, "Courier New", monospace !important;
-    font-variant-numeric: tabular-nums !important;
-    font-size: clamp(1.05rem, 1.35vw, 1.45rem) !important;
-    line-height: 1.3 !important;
-    overflow: visible !important;
-    text-overflow: clip !important;
+  .ig-tel-cell:last-child {
+    border-right: none;
   }
-  .ig-empty-card {
-    background-color: #09090B;
-    border: 1px solid #71717A;
-    border-radius: 6px;
-    padding: 18px 20px;
-    color: #D4D4D8;
+  .ig-tel-lbl {
+    color: #A1A1AA;
+    font-size: 0.78rem;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .ig-tel-val {
+    color: #FFFFFF;
+    font-family: ui-monospace, Consolas, "Courier New", monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 1.08rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .ig-tel-sub {
+    color: #FDE68A;
+    font-family: ui-monospace, Consolas, "Courier New", monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.78rem;
+    margin-top: 2px;
+  }
+  .ig-tel-sub.muted {
+    color: #A1A1AA;
+    font-family: "Segoe UI", system-ui, sans-serif;
+  }
+  @media (max-width: 820px) {
+    .ig-telemetry {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .ig-tel-cell {
+      border-bottom: 1px solid #27272A;
+    }
+  }
+  .ig-note {
+    padding: 10px 0 12px 0;
+    border-top: 1px solid #27272A;
+    border-bottom: 1px solid #27272A;
+    margin: 8px 0 14px 0;
+  }
+  .ig-note-title {
+    color: #FFFFFF;
+    font-size: 0.98rem;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .ig-note-body {
+    color: #A1A1AA;
+    font-size: 0.9rem;
+    line-height: 1.45;
   }
   .ig-error-banner {
-    background-color: #111115;
+    background-color: #0B0C0E;
     border: 1px solid #FCA5A5;
     border-radius: 6px;
     padding: 14px 16px;
     color: #FCA5A5;
     font-weight: 500;
+    margin: 8px 0;
   }
 </style>
 """
 
 
 def inject_dark_optics_css() -> str:
-    """Applies the dark-optics palette, focus outlines, and WCAG AA surfaces to Streamlit."""
+    """Applies the darkroom bench palette, browser surfaces, and WCAG AA tokens to Streamlit."""
     st.markdown(DARK_OPTICS_CSS, unsafe_allow_html=True)
     return DARK_OPTICS_CSS
 
 
+def render_telemetry_strip(
+    right_result: dict[str, Any],
+    right_eval_meta: dict[str, Any] | None = None,
+    left_label: str = "Input Minim Cahaya",
+    left_result: dict[str, Any] | None = None,
+) -> None:
+    """Renders a unified hairline telemetry strip with optional Head-to-Head quality deltas."""
+    lat_str = f"{float(right_result['latency_ms']):.1f} ms"
+    res_str = f"{int(right_result['width'])} x {int(right_result['height'])}"
+
+    psnr_r = right_result.get("psnr")
+    ssim_r = right_result.get("ssim")
+    psnr_str = f"{float(psnr_r):.2f} dB" if psnr_r is not None else "-"
+    ssim_str = f"{float(ssim_r):.4f}" if ssim_r is not None else "-"
+
+    psnr_delta = ""
+    ssim_delta = ""
+    if left_result is not None and psnr_r is not None and left_result.get("psnr") is not None:
+        dp = float(psnr_r) - float(left_result["psnr"])
+        psnr_delta = f'<div class="ig-tel-sub">{dp:+.2f} dB vs Kiri</div>'
+    elif psnr_r is None:
+        psnr_delta = '<div class="ig-tel-sub muted">Tanpa GT</div>'
+
+    if left_result is not None and ssim_r is not None and left_result.get("ssim") is not None:
+        ds = float(ssim_r) - float(left_result["ssim"])
+        ssim_delta = f'<div class="ig-tel-sub">{ds:+.4f} vs Kiri</div>'
+    elif ssim_r is None:
+        ssim_delta = '<div class="ig-tel-sub muted">Tanpa GT</div>'
+
+    if right_eval_meta is not None:
+        comp_str = f"{float(right_eval_meta['params_m']):.2f}M / {float(right_eval_meta['flops_g']):.2f}G"
+        comp_sub = f"eval15: {float(right_eval_meta['psnr']):.2f} dB"
+    else:
+        comp_str = "-"
+        comp_sub = "Profil 256x256"
+
+    lat_sub = (
+        f"vs {left_result['latency_ms']:.1f} ms"
+        if left_result is not None
+        else escape(str(right_result.get("model_key", "")).upper())
+    )
+
+    short_left = left_label.split("(")[0].strip() if "(" in left_label else left_label[:28]
+    html = (
+        '<div class="ig-telemetry" role="region" aria-label="Telemetri Inferensi Model">'
+        f'<div class="ig-tel-cell"><div class="ig-tel-lbl">Latency (CPU/GPU)</div><div class="ig-tel-val">{lat_str}</div><div class="ig-tel-sub muted">{lat_sub}</div></div>'
+        f'<div class="ig-tel-cell"><div class="ig-tel-lbl">Resolusi Uji</div><div class="ig-tel-val">{res_str}</div><div class="ig-tel-sub muted">{escape(short_left)}</div></div>'
+        f'<div class="ig-tel-cell"><div class="ig-tel-lbl">PSNR</div><div class="ig-tel-val">{psnr_str}</div>{psnr_delta}</div>'
+        f'<div class="ig-tel-cell"><div class="ig-tel-lbl">SSIM</div><div class="ig-tel-val">{ssim_str}</div>{ssim_delta}</div>'
+        f'<div class="ig-tel-cell"><div class="ig-tel-lbl">Params / FLOPs</div><div class="ig-tel-val">{comp_str}</div><div class="ig-tel-sub muted">{comp_sub}</div></div>'
+        "</div>"
+    )
+    st.markdown(html, unsafe_allow_html=True)
+
+
 def render_metric_cards(result: dict[str, Any]) -> None:
-    """Renders real inference latency, resolution, and optional reference quality metrics."""
-    col_lat, col_res, col_psnr, col_ssim = st.columns(4)
-    col_lat.metric("Latency", f"{float(result['latency_ms']):.2f} ms")
-    col_res.metric("Resolusi", f"{int(result['width'])} x {int(result['height'])}")
-
-    psnr = result.get("psnr")
-    ssim = result.get("ssim")
-    col_psnr.metric("PSNR", f"{float(psnr):.2f} dB" if psnr is not None else "-")
-    col_ssim.metric("SSIM", f"{float(ssim):.4f}" if ssim is not None else "-")
+    """Backward-compatible wrapper delegating to the unified hairline telemetry strip."""
+    render_telemetry_strip(result)
 
 
-def render_error_banner(message: str) -> None:
-    """Displays an accessible #FCA5A5 error message box without exposing stack traces."""
-    safe_msg = escape(str(message))
+def render_scenario_note(title: str, detail: str) -> None:
+    """Renders borderless left-aligned hypothesis note without decorative callout borders."""
     st.markdown(
-        f'<div class="ig-error-banner" role="alert">{safe_msg}</div>',
+        f'<div class="ig-note">'
+        f'<div class="ig-note-title">{escape(title)}</div>'
+        f'<div class="ig-note-body">{escape(detail)}</div>'
+        f"</div>",
         unsafe_allow_html=True,
     )
 
 
-def render_empty_card(title: str, body: str) -> None:
-    """Displays the initial empty-state instruction card with >= 4.5:1 text contrast."""
+def render_error_banner(message: str) -> None:
+    """Displays an accessible #FCA5A5 error message box without exposing stack traces."""
     st.markdown(
-        f'<div class="ig-empty-card">'
-        f'<div style="color:#FFFFFF;font-weight:600;font-size:1.05rem;margin-bottom:6px;">{escape(title)}</div>'
-        f'<div style="color:#D4D4D8;">{escape(body)}</div>'
-        f"</div>",
+        f'<div class="ig-error-banner" role="alert">{escape(str(message))}</div>',
         unsafe_allow_html=True,
     )
