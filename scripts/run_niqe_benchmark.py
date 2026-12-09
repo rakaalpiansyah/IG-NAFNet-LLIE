@@ -4,7 +4,12 @@ import argparse
 import json
 import math
 from pathlib import Path
+import sys
 from typing import Any, Callable
+
+_ROOT = Path(__file__).resolve().parents[1]
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
 
 DEFAULT_EXPERIMENTS: tuple[tuple[str, str], ...] = (
     ("e1_zero_dce", "configs/e1_zero_dce.yaml"),

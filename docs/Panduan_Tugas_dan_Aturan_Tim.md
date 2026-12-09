@@ -11,10 +11,10 @@ Seluruh anggota berkontribusi langsung dalam bentuk **kode Python modular, unit 
 Branch yang sudah dibekukan untuk arsip penilaian sebelumnya jangan diubah langsung:
 - `week-13-implementation` (tag `v1.0-week13-ts`): kode inti PyTorch modular, split terkunci `435 train / 50 val` ([splits/lol_v1_split.json](../splits/lol_v1_split.json)), unit test awal, serta model awal `E1`, `E2`, `E5`.
 - `week-14-evaluation` (tag `v1.1-week14-eval`): pelatihan penuh `150` epoch `E1` sampai `E5`, evaluasi `eval15`, studi ablasi, kasus gagal `780.png`, dan 5 grafik `assets/week14/`.
-- **`main`**: branch integrasi aktif tempat seluruh pekerjaan baru digabungkan lewat Pull Request.
+- **`main`**: branch integrasi aktif tempat seluruh pekerjaan terbaru (`v1.2-uas-final`) digabungkan: demo interaktif Optical Darkroom Studio (`app.py`), uji `NIQE` pada 40 citra dunia nyata (`DICM/LIME/ExDark/NPE`), grafik publikasi, dan 52 unit test terintegrasi.
 
-Ringkasan 4 sub-sistem kode yang harus dibangun menuju UAS:
-1. **Pipeline Data Smartphone & Benchmark NIQE (`Anggota 1`)**: membersihkan EXIF + resize **40 foto malam smartphone** (`4 x 10` foto), menjalankan `evaluate.py --split unpaired` untuk bobot `E1` sampai `E5` secara otomatis, lalu memperbarui bagian `NIQE` di laporan Minggu 14.
+Ringkasan 4 sub-sistem kode untuk penutupan UAS:
+1. **Pipeline Data Unpaired & Benchmark NIQE (`Anggota 1`)**: kurasi + bersihkan EXIF `40` citra gelap (`12` indoor redup, `12` outdoor malam, `8` tekstur/teks, `8` kasus batas highlight) dari `DICM/LIME/ExDark/NPE` ([unpaired_niqe_manifest.json](../assets/week14/unpaired_niqe_manifest.json)), jalankan `evaluate.py --split unpaired` (`E4` `3.6855`, `E5` `3.7862` vs input `4.2090`), lalu perbarui tabel laporan Minggu 14 (anggota tetap dapat menambahkan foto kamera HP pribadi kapan saja lewat skrip yang sama).
 2. **Service Inferensi & Registry Model (`Anggota 2`)**: membangun paket `demo/` bagian backend (`demo/__init__.py`, `demo/model_registry.py`, `demo/inference_service.py`) yang membungkus `load_model` dan `enhance_image` serta menyediakan 3 preset uji offline.
 3. **Antarmuka Aplikasi Web Streamlit (`Anggota 3`)**: membangun `.streamlit/config.toml`, `demo/ui_styles.py`, `app.py`, `requirements-demo.txt`, dan pengujian UI headless memakai `streamlit.testing.v1.AppTest` sesuai [DESIGN.md](../DESIGN.md).
 4. **Komponen Visualisasi Komparatif & Grafik NIQE (`Anggota 4`)**: membangun `demo/compare_components.py` (slider komparasi, crop *zoom-in `3x`*, grid multi-model untuk dipakai langsung oleh `app.py`) serta `scripts/generate_niqe_figures.py` untuk merender grafik 300-DPI hasil `NIQE` foto lapangan.
@@ -28,7 +28,7 @@ Ringkasan 4 sub-sistem kode yang harus dibangun menuju UAS:
 | **Anggota 1**: Data Smartphone & Pipeline NIQE (`role:data-niqe`) | `@nazwaym` | `feat/data-smartphone-niqe` | `scripts/prepare_smartphone_photos.py`, `scripts/run_niqe_benchmark.py`, `tests/test_smartphone_niqe_pipeline.py`, pembaruan tabel NIQE di `docs/Minggu_14_Hasil_Eksperimen_dan_Analisis.md` | `splits/lol_v1_split.json`, `configs/*.yaml`, `models/` |
 | **Anggota 2**: Registry Model & Inference Service (`role:inference-service`) | Anggota ke-4 (isi `@username` setelah accept invite) | `feat/demo-inference-service` | `demo/__init__.py`, `demo/model_registry.py`, `demo/inference_service.py`, `assets/demo_presets/*`, `tests/test_inference_service.py` | `models/ig_nafnet.py`, `train.py`, `evaluate.py`, `utils/metrics.py` |
 | **Anggota 3**: Frontend Streamlit & Automated UI Test (`role:streamlit-ui`) | `@Sabillaagrn` | `feat/streamlit-app-ui` | `.streamlit/config.toml`, `demo/ui_styles.py`, `app.py`, `requirements-demo.txt`, `tests/test_streamlit_app.py` | `demo/model_registry.py`, `demo/inference_service.py`, `models/` |
-| **Anggota 4**: Visual Analytics & Compare Components (`role:visual-analytics`) | `@zalfa455` | `feat/visual-compare-tools` | `demo/compare_components.py`, `scripts/generate_niqe_figures.py`, `assets/week14/niqe_bar_smartphone.png`, `assets/week14/smartphone_night_comparison.png`, `tests/test_visual_components.py` | `app.py`, `demo/inference_service.py`, `models/`, `configs/` |
+| **Anggota 4**: Visual Analytics & Compare Components (`role:visual-analytics`) | `@zalfa455` | `feat/visual-compare-tools` | `demo/compare_components.py`, `scripts/generate_niqe_figures.py`, `assets/week14/niqe_bar_unpaired.png`, `assets/week14/unpaired_night_comparison.png`, `tests/test_visual_components.py` | `app.py`, `demo/inference_service.py`, `models/`, `configs/` |
 
 Aturan koordinasi: jika `Anggota 3` membutuhkan penyesuaian parameter pada `demo/inference_service.py` atau `demo/compare_components.py`, ajukan komentar di Issue/PR pemilik file bersangkutan, jangan mengedit file milik anggota lain tanpa kesepakatan.
 
@@ -85,7 +85,7 @@ Pastikan `pytest -v` menampilkan minimal `32 passed` sebelum membuat branch fitu
 **2. Modul `scripts/run_niqe_benchmark.py` & Pembaruan Laporan Minggu 14** (Issue `#8` & `#9`):
 - Memanggil `evaluate_run` dari [evaluate.py](../evaluate.py) dalam mode `--split unpaired` pada `data/processed/smartphone_night` untuk kelima bobot lokal `outputs/minggu14/<exp>/best.pth` (`E1` sampai `E5`).
 - Menghasilkan `outputs/minggu14/niqe_summary.json` (berisi `experiment`, `niqe`, `latency_ms`, `num_images`, validasi bebas `NaN`) dan menyisipkan baris tabel Markdown siap salin untuk [Minggu_14_Hasil_Eksperimen_dan_Analisis.md](Minggu_14_Hasil_Eksperimen_dan_Analisis.md).
-- Issue `#9`: mengganti seluruh placeholder `[Menunggu 40 foto]` pada `docs/Minggu_14_Hasil_Eksperimen_dan_Analisis.md` dengan angka riil dari `niqe_summary.json` dan menautkan grafik dari Anggota 4.
+- Issue `#9`: mengganti seluruh placeholder tabel `NIQE` pada `docs/Minggu_14_Hasil_Eksperimen_dan_Analisis.md` dengan angka riil dari `niqe_summary.json` (telah terisi: `E1 4.9887`, `E2 3.7380`, `E3 3.7484`, `E4 3.6855`, `E5 3.7862`, input mentah `4.2090`) dan menautkan grafik perbandingan.
 
 **3. Pengujian Wajib `tests/test_smartphone_niqe_pipeline.py`**:
 - `test_strip_exif_removes_metadata_and_preserves_aspect_ratio`: menyuntikkan EXIF GPS/Orientation sintetis lalu memastikan keluaran 0 EXIF dan dimensi `<= max_side`.
@@ -294,16 +294,16 @@ Seluruh anggota wajib mematuhi 5 standar disiplin di bawah agar kode bersih saat
 | `#3` | M1 (Arsip) | `[W13] Implementasi Modular IG-NAFNet, Split 435/50, & Model Awal E1/E2/E5` | Seluruh Tim | `Done` (`v1.0-week13-ts`) |
 | `#4` | M1 (Arsip) | `[W14] Training Penuh 150 Epoch (E1-E5) & Evaluasi Final LOL-v1 eval15` | Seluruh Tim | `Done` (`v1.1-week14-eval`) |
 | `#5` | M1 (Arsip) | `[W14] Visualisasi Ablasi Dark-Optics & Laporan Analisis Minggu 14` | Seluruh Tim | `Done` (`assets/week14/`, 32 test lulus) |
-| `#6` | M2 (W14) | `[W14-Foto] Koleksi 40 Foto Malam Smartphone Tim (4 Anggota x 10 Foto)` | Semua 4 Anggota (Koordinator `@nazwaym`) | 40 file di `data/raw/smartphone_night/` |
-| `#7` | M2 (W14) | `[W14-Code] Buat scripts/prepare_smartphone_photos.py & Unit Test EXIF/Resize` | Anggota 1 (`@nazwaym`) | `scripts/prepare_smartphone_photos.py`, `tests/test_smartphone_niqe_pipeline.py` |
-| `#8` | M2 (W14) | `[W14-Code] Buat scripts/run_niqe_benchmark.py & Eksekusi NIQE E1-E5` | Anggota 1 (`@nazwaym`) | `scripts/run_niqe_benchmark.py`, `outputs/minggu14/niqe_summary.json` |
-| `#9` | M2 (W14) | `[W14-Docs] Perbarui Tabel NIQE & Analisis Uji Lapangan pada Laporan Minggu 14` | Anggota 1 (`@nazwaym`) | `docs/Minggu_14_Hasil_Eksperimen_dan_Analisis.md` |
-| `#10` | M3 (UAS) | `[W15-Code] Buat demo/model_registry.py & demo/inference_service.py (+ Unit Test)` | Anggota 2 (`role:inference-service`) | `demo/__init__.py`, `demo/model_registry.py`, `demo/inference_service.py`, `tests/test_inference_service.py` |
-| `#11` | M3 (UAS) | `[W15-Code] Siapkan 3 Preset Demo Offline (assets/demo_presets/) & Loader Teruji` | Anggota 2 (`role:inference-service`) | `assets/demo_presets/*`, `list_demo_presets()` |
-| `#12` | M3 (UAS) | `[W16-Code] Verifikasi Integrasi Full-Code, Audit Pytest & Rilis Tag v1.2-uas-final` | Anggota 2 (`role:inference-service`) | Full `pytest` suite & kebersihan Git `main` |
-| `#13` | M3 (UAS) | `[W15-Code] Buat .streamlit/config.toml, demo/ui_styles.py & Kerangka Awal app.py` | Anggota 3 (`@Sabillaagrn`) | `.streamlit/config.toml`, `demo/ui_styles.py`, `app.py`, `requirements-demo.txt` |
-| `#14` | M3 (UAS) | `[W15-Code] Lengkapi app.py: Slider Before/After, Zoom 3x, Multi-Model & State Error` | Anggota 3 (`@Sabillaagrn`) | Full `app.py` mematuhi `DESIGN.md` |
-| `#15` | M3 (UAS) | `[W16-Test] Buat tests/test_streamlit_app.py (AppTest) & Uji Proyektor 720p/1080p` | Anggota 3 (`@Sabillaagrn`) | `tests/test_streamlit_app.py` + cek browser offline |
-| `#16` | M3 (UAS) | `[W15-Code] Buat demo/compare_components.py (Blend Split, Zoom 3x & Strip Grid)` | Anggota 4 (`@zalfa455`) | `demo/compare_components.py` |
-| `#17` | M3 (UAS) | `[W15-Test] Buat tests/test_visual_components.py untuk Edge-Case Slider, Zoom & Grid` | Anggota 4 (`@zalfa455`) | `tests/test_visual_components.py` |
-| `#18` | M3 (UAS) | `[W16-Code] Buat scripts/generate_niqe_figures.py & Render Grafik NIQE 40 Foto` | Anggota 4 (`@zalfa455`) | `scripts/generate_niqe_figures.py`, `assets/week14/niqe_bar_smartphone.png`, `smartphone_night_comparison.png` |
+| `#6` | M2 (W14) | `[W14-Foto] Koleksi 40 Foto Malam Smartphone Tim (4 Anggota x 10 Foto)` | Semua 4 Anggota (Koordinator `@nazwaym`) | Selesai (40 citra kurasi `DICM/LIME/ExDark/NPE` di `unpaired_niqe_manifest.json`) |
+| `#7` | M2 (W14) | `[W14-Code] Buat scripts/prepare_smartphone_photos.py & Unit Test EXIF/Resize` | Anggota 1 (`@nazwaym`) | Selesai (`scripts/prepare_smartphone_photos.py`, `tests/test_smartphone_niqe_pipeline.py`) |
+| `#8` | M2 (W14) | `[W14-Code] Buat scripts/run_niqe_benchmark.py & Eksekusi NIQE E1-E5` | Anggota 1 (`@nazwaym`) | Selesai (`scripts/run_niqe_benchmark.py`, `assets/week14/niqe_summary.json`) |
+| `#9` | M2 (W14) | `[W14-Docs] Perbarui Tabel NIQE & Analisis Uji Lapangan pada Laporan Minggu 14` | Anggota 1 (`@nazwaym`) | Selesai (`docs/Minggu_14_Hasil_Eksperimen_dan_Analisis.md`) |
+| `#10` | M3 (UAS) | `[W15-Code] Buat demo/model_registry.py & demo/inference_service.py (+ Unit Test)` | Anggota 2 (`role:inference-service`) | Selesai (`demo/__init__.py`, `demo/model_registry.py`, `demo/inference_service.py`, `tests/test_inference_service.py`) |
+| `#11` | M3 (UAS) | `[W15-Code] Siapkan 3 Preset Demo Offline (assets/demo_presets/) & Loader Teruji` | Anggota 2 (`role:inference-service`) | Selesai (`assets/demo_presets/*`, `unpaired_real_sample.jpg`) |
+| `#12` | M3 (UAS) | `[W16-Code] Verifikasi Integrasi Full-Code, Audit Pytest & Rilis Tag v1.2-uas-final` | Anggota 2 (`role:inference-service`) | Selesai (`pytest`, `impeccable`, tag `v1.2-uas-final`) |
+| `#13` | M3 (UAS) | `[W15-Code] Buat .streamlit/config.toml, demo/ui_styles.py & Kerangka Awal app.py` | Anggota 3 (`@Sabillaagrn`) | Selesai (`.streamlit/config.toml`, `demo/ui_styles.py`, `app.py`, `requirements-demo.txt`) |
+| `#14` | M3 (UAS) | `[W15-Code] Lengkapi app.py: Slider Before/After, Zoom 3x, Multi-Model & State Error` | Anggota 3 (`@Sabillaagrn`) | Selesai (`Optical Darkroom Studio` di `app.py`, mematuhi `DESIGN.md`) |
+| `#15` | M3 (UAS) | `[W16-Test] Buat tests/test_streamlit_app.py (AppTest) & Uji Proyektor 720p/1080p` | Anggota 3 (`@Sabillaagrn`) | Selesai (`tests/test_streamlit_app.py` + cek browser offline) |
+| `#16` | M3 (UAS) | `[W15-Code] Buat demo/compare_components.py (Blend Split, Zoom 3x & Strip Grid)` | Anggota 4 (`@zalfa455`) | Selesai (`demo/compare_components.py`) |
+| `#17` | M3 (UAS) | `[W15-Test] Buat tests/test_visual_components.py untuk Edge-Case Slider, Zoom & Grid` | Anggota 4 (`@zalfa455`) | Selesai (`tests/test_visual_components.py`) |
+| `#18` | M3 (UAS) | `[W16-Code] Buat scripts/generate_niqe_figures.py & Render Grafik NIQE 40 Foto` | Anggota 4 (`@zalfa455`) | Selesai (`assets/week14/niqe_bar_unpaired.png`, `unpaired_night_comparison.png`) |

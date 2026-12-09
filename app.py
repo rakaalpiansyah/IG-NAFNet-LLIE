@@ -52,6 +52,16 @@ WEEK14_FIGURES: list[tuple[str, str, str]] = [
         "e5_vs_gt_eval15_zoom.png",
         "Perbandingan dekat hasil akhir E5 terhadap citra referensi terang LOL-v1 eval15.",
     ),
+    (
+        "Grafik Skor NIQE Unpaired 40 Citra (E1-E5)",
+        "niqe_bar_unpaired.png",
+        "Evaluasi tanpa referensi pada 40 citra gelap DICM/LIME/ExDark/NPE terhadap baseline input mentah (4,2090).",
+    ),
+    (
+        "Komparasi Kualitatif Unpaired + Zoom 3x (LIME/10)",
+        "unpaired_night_comparison.png",
+        "Perbandingan visual Input, E1 Zero-DCE, E3 Retinexformer, dan E5 IG-NAFNet pada citra malam lampu jalan.",
+    ),
 ]
 
 
@@ -219,7 +229,7 @@ def main() -> None:
             render_error_banner(load_error)
         elif low_img is None or source_token is None:
             render_scenario_note(sc_title, sc_hyp)
-            st.caption("Pilih salah satu preset uji LOL-v1 atau unggah foto malam (JPG/PNG) di panel kiri untuk memulai.")
+            st.caption("Pilih salah satu preset uji (LOL-v1 atau LIME/DICM) atau unggah foto malam (JPG/PNG) di panel kiri untuk memulai.")
             readiness_rows = [
                 {
                     "Skenario": s.label,
@@ -343,14 +353,28 @@ def main() -> None:
             for item in project_scenarios.ABLATION_TAKEAWAYS:
                 render_scenario_note(item["title"], item["detail"])
 
-            niqe_rows = project_scenarios.load_niqe_summary_if_ready(out_root=CKPT_ROOT)
+            niqe_rows = project_scenarios.load_niqe_summary_if_ready(
+                out_root=CKPT_ROOT,
+                fallback_path=WEEK14_ASSETS_ROOT / "niqe_summary.json",
+            )
             if niqe_rows is not None:
-                st.markdown("**Hasil Lapangan Smartphone (NIQE Unpaired)**")
-                st.table(niqe_rows)
+                st.markdown("**Hasil Uji Dunia Nyata Unpaired 40 Citra (DICM/LIME/ExDark/NPE, NIQE)**")
+                niqe_table = [
+                    {
+                        "Eksperimen": str(r.get("experiment", "")),
+                        "Jumlah Citra": int(r.get("num_images", 0)),
+                        "NIQE (makin rendah makin baik)": f"{float(r['niqe']):.4f}",
+                    }
+                    for r in niqe_rows
+                ]
+                st.table(niqe_table)
+                st.caption(
+                    "Input Mentah Baseline: NIQE 4.2090. Seluruh 40 citra dikurasi dari benchmark DICM, LIME, ExDark, dan NPE."
+                )
             else:
                 render_scenario_note(
-                    "Status Uji Lapangan 40 Foto Smartphone (NIQE)",
-                    "Skrip kurasi EXIF dan benchmark --split unpaired sudah siap, menunggu setoran 40 foto malam tim.",
+                    "Status Uji Dunia Nyata Unpaired (NIQE)",
+                    "Berkas niqe_summary.json belum tersedia di outputs/minggu14 atau assets/week14.",
                 )
 
         with col_fig:

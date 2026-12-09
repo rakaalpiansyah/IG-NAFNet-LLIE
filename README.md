@@ -61,9 +61,9 @@ python evaluate.py --config configs/e5_ig_nafnet_ycbcr.yaml --ckpt /kaggle/worki
 
 6. Untuk demo interaktif presentasi UAS (**Sprint 2**, Minggu ke-15 hingga ke-16), aplikasi web **Streamlit** (`app.py`) bertema gelap (*dark-optics*) akan menggunakan kontrak `load_model` dan `enhance_image` dari repositori ini dengan bobot `.pth` lokal hasil unduhan dari Kaggle Output.
 
-## Panduan Kerja Tim (4 Anggota Full-Code Menuju UAS)
+## Panduan Kerja & Arsitektur Demo Menuju UAS (`Sprint 2`)
 
-Seluruh pekerjaan sisa Minggu ke-14 (`NIQE` pada 40 foto malam smartphone) serta pengembangan penuh **Sprint 2** berbasis kode Python modular (`scripts/prepare_smartphone_photos.py`, `demo/inference_service.py`, `demo/compare_components.py`, dan `app.py`) diatur pada dokumen acuan berikut:
+Evaluasi tanpa referensi `NIQE` telah dijalankan pada **40 citra gelap dunia nyata unpaired** (`24 DICM`, `9 LIME`, `5 ExDark`, `2 NPE`) melalui skrip `scripts/prepare_smartphone_photos.py` dan `scripts/run_niqe_benchmark.py`. Sistem demo interaktif **Optical Darkroom Studio** (`app.py`, `demo/inference_service.py`, `demo/optical_viewer.py`, `demo/compare_components.py`) beserta unit test lengkap telah dibangun penuh di `main`. Dokumentasi peran dan kontrak kode tim tersedia pada berkas berikut:
 - [Panduan Tugas, Kontrak Kode, dan Aturan Tim](docs/Panduan_Tugas_dan_Aturan_Tim.md): pembagian 4 peran *full-code* tanpa konflik merge, spesifikasi tanda tangan fungsi, unit test `pytest`, serta aturan kerja (`Plan -> Eksekusi -> Verifikasi -> Peer Review`).
 - [DESIGN.md](DESIGN.md): kontrak desain *dark-optics*, rasio kontras WCAG AA terverifikasi, konfigurasi `.streamlit/config.toml`, dan daftar larangan anti-slop untuk `app.py`.
 - [Templat Pull Request](.github/PULL_REQUEST_TEMPLATE.md): daftar periksa wajib sebelum menggabungkan branch fitur (`feat/...`) ke `main`.
@@ -83,17 +83,19 @@ Profil `IG-NAFNet` (`E5`): `3.2293M` parameter, `9.6263 GFLOPs` (input `256 x 25
 ![Kurva Konvergensi E5 IG-NAFNet](assets/week13/e5_ig_nafnet_curves.png)
 ![Perbandingan Zoom-In 3x Validasi E5](assets/week13/e5_val_zoom_comparison.png)
 
-## Hasil Evaluasi Final Minggu ke-14 (LOL-v1 `eval15`)
+## Hasil Evaluasi Final Minggu ke-14 (LOL-v1 `eval15` & 40 Citra Unpaired `NIQE`)
 
-Pelatihan penuh hingga `150` epoch (`E2`-`E5`) serta evaluasi tunggal `eval15` mengonfirmasi keunggulan kombinasi `IG-NAFNet + YCbCr Decoupled Loss` (`E5`):
+Pelatihan penuh hingga `150` epoch (`E2`-`E5`), evaluasi tunggal `eval15`, serta evaluasi `NIQE` tanpa acuan pada `40` citra dunia nyata (`DICM/LIME/ExDark/NPE`; baseline input mentah `NIQE = 4.2090`) merangkum hasil berikut:
 
-| Eksperimen | Model & Loss | Epoch | Params (M) | FLOPs (G) | Latency (ms) | PSNR `eval15` (dB) | SSIM `eval15` | LPIPS `eval15` |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **E1** | `ZeroDCE` (Non-ref) | 50 | `0.0794` | `5.1905` | `11.431` | `13.3858` | `0.4612` | `0.5824` |
-| **E2** | `NAFNet-w32` (L1 RGB) | 150 | `3.0846` | `8.4855` | `31.250` | `20.5158` | `0.7670` | `0.2454` |
-| **E3** | `Retinexformer` (L1 RGB) | 150 | `1.3083` | `12.4560` | `41.293` | `20.6750` | `0.7687` | `0.2293` |
-| **E4** | `IG-NAFNet` (Charb RGB) | 150 | `3.2293` | `9.6263` | `34.113` | `20.5731` | `0.7671` | `0.2450` |
-| **E5** | **`IG-NAFNet` (YCbCr)** | 150 | `3.2293` | `9.6263` | `39.678` | **`20.7185`** | **`0.7921`** | **`0.2167`** |
+| Eksperimen | Model & Loss | Epoch | Params (M) | FLOPs (G) | Latency (ms) | PSNR `eval15` (dB) | SSIM `eval15` | LPIPS `eval15` | NIQE Unpaired (40) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **E1** | `ZeroDCE` (Non-ref) | 50 | `0.0794` | `5.1905` | `11.431` | `13.3858` | `0.4612` | `0.5824` | `4.9887` |
+| **E2** | `NAFNet-w32` (L1 RGB) | 150 | `3.0846` | `8.4855` | `31.250` | `20.5158` | `0.7670` | `0.2454` | `3.7380` |
+| **E3** | `Retinexformer` (L1 RGB) | 150 | `1.3083` | `12.4560` | `41.293` | `20.6750` | `0.7687` | `0.2293` | `3.7484` |
+| **E4** | `IG-NAFNet` (Charb RGB) | 150 | `3.2293` | `9.6263` | `34.113` | `20.5731` | `0.7671` | `0.2450` | **`3.6855`** |
+| **E5** | **`IG-NAFNet` (YCbCr)** | 150 | `3.2293` | `9.6263` | `39.678` | **`20.7185`** | **`0.7921`** | **`0.2167`** | `3.7862` |
 
 ![Grafik Ablasi E1-E5 eval15](assets/week14/ablation_bar_eval15.png)
+![Grafik NIQE Unpaired 40 Citra](assets/week14/niqe_bar_unpaired.png)
 ![Perbandingan Kualitatif E1-E5 eval15](assets/week14/qualitative_e1_to_e5_bookshelf.png)
+![Komparasi Kualitatif Unpaired LIME/10](assets/week14/unpaired_night_comparison.png)

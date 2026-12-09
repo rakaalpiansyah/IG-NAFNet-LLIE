@@ -1,0 +1,37 @@
+[
+  {
+    "experiment": "e1_zero_dce",
+    "ckpt_folder": "e1_zero_dce",
+    "num_images": 40,
+    "latency_ms": 61.26,
+    "niqe": 4.9887
+  },
+  {
+    "experiment": "e2_nafnet_l1",
+    "ckpt_folder": "e2_nafnet_l1",
+    "num_images": 40,
+    "latency_ms": 429.431,
+    "niqe": 3.738
+  },
+  {
+    "experiment": "e3_retinexformer_l1",
+    "ckpt_folder": "e3_retinexformer",
+    "num_images": 40,
+    "latency_ms": 444.036,
+    "niqe": 3.7484
+  },
+  {
+    "experiment": "e4_ig_nafnet_charb",
+    "ckpt_folder": "e4_ig_nafnet_chb",
+    "num_images": 40,
+    "latency_ms": 524.898,
+    "niqe": 3.6855
+  },
+  {
+    "experiment": "e5_ig_nafnet_ycbcr",
+    "ckpt_folder": "e5_ig_nafnet",
+    "num_images": 40,
+    "latency_ms": 507.107,
+    "niqe": 3.7862
+  }
+]

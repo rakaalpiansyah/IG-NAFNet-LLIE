@@ -164,13 +164,22 @@ def load_official_eval15_metrics(eval_root: Path = Path("outputs/minggu14")) -> 
     return rows
 
 
-def load_niqe_summary_if_ready(out_root: Path = Path("outputs/minggu14")) -> list[dict[str, Any]] | None:
-    """Returns real smartphone NIQE summary if niqe_summary.json exists, or None while pending."""
-    summary_path = Path(out_root) / "niqe_summary.json"
-    if not summary_path.is_file():
-        return None
-    try:
-        rows = json.loads(summary_path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return None
-    return rows if isinstance(rows, list) and len(rows) > 0 else None
+def load_niqe_summary_if_ready(
+    out_root: Path = Path("outputs/minggu14"),
+    fallback_path: Path | None = None,
+) -> list[dict[str, Any]] | None:
+    """Returns real unpaired NIQE summary if niqe_summary.json exists, or falls back when configured."""
+    candidates = [Path(out_root) / "niqe_summary.json"]
+    if fallback_path is not None:
+        candidates.append(Path(fallback_path))
+
+    for summary_path in candidates:
+        if not summary_path.is_file():
+            continue
+        try:
+            rows = json.loads(summary_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if isinstance(rows, list) and len(rows) > 0:
+            return rows
+    return None

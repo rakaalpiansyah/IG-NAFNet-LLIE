@@ -140,6 +140,20 @@ def list_demo_presets(preset_root: Path = Path("assets/demo_presets")) -> list[d
             )
 
     for ext in (".jpg", ".jpeg", ".png"):
+        unpaired_path = root / f"unpaired_real_sample{ext}"
+        if unpaired_path.is_file():
+            presets.append(
+                {
+                    "id": "unpaired_real",
+                    "name": "Uji Dunia Nyata Unpaired (LIME/DICM)",
+                    "description": "Sampel gelap dunia nyata tanpa ground-truth dari benchmark unpaired publik.",
+                    "low_path": unpaired_path,
+                    "gt_path": None,
+                }
+            )
+            break
+
+    for ext in (".jpg", ".jpeg", ".png"):
         phone_path = root / f"smartphone_night_sample{ext}"
         if phone_path.is_file():
             presets.append(

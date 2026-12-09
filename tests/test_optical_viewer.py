@@ -47,6 +47,12 @@ def test_project_comparison_presets_cover_all_ablation_stories():
 def test_load_niqe_summary_if_ready_returns_none_when_missing(tmp_path: Path):
     assert load_niqe_summary_if_ready(out_root=tmp_path) is None
 
+    fb_file = tmp_path / "committed_summary.json"
+    fb_file.write_text('[{"experiment": "e4_ig_nafnet_charb", "num_images": 40, "niqe": 3.6855}]', encoding="utf-8")
+    loaded = load_niqe_summary_if_ready(out_root=tmp_path / "empty_out", fallback_path=fb_file)
+    assert loaded is not None
+    assert loaded[0]["experiment"] == "e4_ig_nafnet_charb"
+
 
 def test_build_optical_comparator_html_is_offline_accessible_and_escaped():
     left = Image.new("RGB", (120, 80), (15, 18, 22))

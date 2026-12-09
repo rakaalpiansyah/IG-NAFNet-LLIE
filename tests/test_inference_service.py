@@ -109,7 +109,14 @@ def test_list_demo_presets_loads_real_offline_presets(tmp_path: Path):
             assert Path(p["gt_path"]).is_file()
             assert Image.open(p["gt_path"]).size == Image.open(p["low_path"]).size
 
+    # Verify curated real unpaired preset is present and has no GT
+    assert any(item["id"] == "unpaired_real" and item["gt_path"] is None for item in presets)
+
     # Also verify optional smartphone sample discovery when provided
     Image.new("RGB", (64, 64), (10, 15, 20)).save(tmp_path / "smartphone_night_sample.jpg")
     presets_phone = list_demo_presets(preset_root=tmp_path)
     assert any(item["id"] == "smartphone_night" and item["gt_path"] is None for item in presets_phone)
+
+    Image.new("RGB", (64, 64), (12, 16, 22)).save(tmp_path / "unpaired_real_sample.jpg")
+    presets_unpaired = list_demo_presets(preset_root=tmp_path)
+    assert any(item["id"] == "unpaired_real" and item["gt_path"] is None for item in presets_unpaired)

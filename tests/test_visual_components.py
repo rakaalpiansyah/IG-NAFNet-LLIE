@@ -71,23 +71,24 @@ def test_generate_niqe_figures_saves_pngs(tmp_path: Path):
     summary_path.write_text(json.dumps(summary), encoding="utf-8")
 
     bar_out = tmp_path / "niqe_bar_smartphone.png"
-    res_bar = plot_niqe_bar_chart(summary_path, bar_out)
+    res_bar = plot_niqe_bar_chart(summary_path, bar_out, baseline_niqe=4.209)
     assert res_bar.is_file()
     assert res_bar.read_bytes()[:4] == b"\x89PNG"
 
     sample_dirs = []
-    for label, dirname, shade in [
+    for idx, (label, dirname, shade) in enumerate([
         ("Input", "input", 20),
         ("E1 ZeroDCE", "e1", 90),
         ("E3 Retinexformer", "e3", 140),
         ("E5 IG-NAFNet", "e5", 180),
-    ]:
+    ]):
         d = tmp_path / dirname
         d.mkdir()
-        Image.new("RGB", (160, 120), (shade, shade, shade)).save(d / "sample_01.png")
+        ext = ".jpg" if idx == 0 else ".png"
+        Image.new("RGB", (160, 120), (shade, shade, shade)).save(d / f"sample_01{ext}")
         sample_dirs.append((label, d))
 
     strip_out = tmp_path / "smartphone_night_comparison.png"
-    res_strip = generate_smartphone_comparison_strip(sample_dirs, "sample_01.png", strip_out)
+    res_strip = generate_smartphone_comparison_strip(sample_dirs, "sample_01.jpg", strip_out)
     assert res_strip.is_file()
     assert res_strip.read_bytes()[:4] == b"\x89PNG"

@@ -20,6 +20,7 @@ kaggle.json
 *.ckpt
 *.onnx
 data/raw/
+data/processed/
 outputs/
 runs/
 *.zip
