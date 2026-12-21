@@ -174,9 +174,46 @@ DARK_OPTICS_CSS = """
 
 
 def inject_dark_optics_css() -> str:
-    """Applies the darkroom bench palette, browser surfaces, and WCAG AA tokens to Streamlit."""
-    st.markdown(DARK_OPTICS_CSS, unsafe_allow_html=True)
-    return DARK_OPTICS_CSS
+    """Backward-compatible entry point for the soft Cranberry light theme."""
+    return inject_theme_css("light")
+
+
+def inject_theme_css(theme: str = "light") -> str:
+    """Apply Cranberry's cream, pastel-lilac and butter-yellow palette."""
+    dark = theme == "dark"
+    page = "#282338" if dark else "#FFF9F1"
+    surface = "#352D48" if dark else "#FFFFFF"
+    alt = "#403654" if dark else "#F8EEE5"
+    text = "#F9F2EA" if dark else "#392F46"
+    muted = "#CFC3D6" if dark else "#776A78"
+    border = "#5B4D68" if dark else "#EADBD0"
+    accent = "#D8C5F2"
+    css = f"""
+    <style>
+      html, body, .stApp, [data-testid="stAppViewContainer"] {{ background: {page} !important; color: {text} !important; }}
+      [data-testid="stAppViewContainer"] .block-container {{ padding-top: 2.4rem !important; padding-bottom: 3.6rem !important; max-width: 1380px !important; }}
+      [data-testid="stTabs"] {{ margin-top: 1.7rem !important; }}
+      [data-testid="stSidebar"], [data-testid="stHeader"] {{ background: {alt} !important; border-color: {border} !important; }}
+      .stMarkdown p, .stMarkdown li, label, h1, h2, h3 {{ color: {text} !important; }}
+      [data-testid="stCaptionContainer"] p, [role="tab"] {{ color: {muted} !important; }}
+      .stButton > button, [data-baseweb="select"] > div, [data-testid="stFileUploaderDropzone"] {{ background: {surface} !important; color: {text} !important; border-color: {border} !important; border-radius: 14px !important; }}
+      .stButton > button:hover {{ background: {alt} !important; border-color: {accent} !important; }}
+      .stButton > button[kind="primary"] {{ background: #F5D98A !important; color: #392F46 !important; border-color: #F5D98A !important; }}
+      [role="tab"][aria-selected="true"] {{ color: {accent} !important; border-bottom-color: {accent} !important; }}
+      .ig-telemetry {{ background: {surface} !important; border-color: {border} !important; border-radius: 18px !important; }}
+      .ig-tel-cell {{ border-color: {border} !important; }}
+      .ig-tel-lbl, .ig-tel-sub.muted, .ig-note-body {{ color: {muted} !important; }}
+      .ig-tel-val, .ig-note-title {{ color: {text} !important; }}
+      .ig-tel-sub {{ color: #B895D9 !important; }}
+      .ig-note {{ border-color: {border} !important; }}
+      .ig-note {{ background: linear-gradient(135deg, {surface} 0%, {alt} 100%) !important; border-radius: 20px !important; padding: 18px 20px !important; box-shadow: 0 10px 28px rgba(104, 76, 126, 0.08) !important; }}
+      .ig-note-kicker {{ color: #B895D9 !important; text-transform: uppercase; letter-spacing: .12em; font-size: .68rem; font-weight: 800; margin-bottom: 6px; }}
+      .ig-note-title {{ font-size: 1.08rem !important; margin-bottom: 7px !important; }}
+      .ig-error-banner {{ background: {surface} !important; }}
+    </style>
+    """
+    st.markdown(css, unsafe_allow_html=True)
+    return css
 
 
 def render_telemetry_strip(
@@ -240,9 +277,10 @@ def render_metric_cards(result: dict[str, Any]) -> None:
 
 
 def render_scenario_note(title: str, detail: str) -> None:
-    """Renders borderless left-aligned hypothesis note without decorative callout borders."""
+    """Renders a compact explanation card with a clear visual hierarchy."""
     st.markdown(
         f'<div class="ig-note">'
+        f'<div class="ig-note-kicker">Catatan riset Keranberi</div>'
         f'<div class="ig-note-title">{escape(title)}</div>'
         f'<div class="ig-note-body">{escape(detail)}</div>'
         f"</div>",

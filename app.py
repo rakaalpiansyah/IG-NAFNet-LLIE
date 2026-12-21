@@ -14,7 +14,7 @@ import demo.model_registry as model_registry
 import demo.optical_viewer as optical_viewer
 import demo.project_scenarios as project_scenarios
 from demo.ui_styles import (
-    inject_dark_optics_css,
+    inject_theme_css,
     render_error_banner,
     render_scenario_note,
     render_telemetry_strip,
@@ -203,7 +203,16 @@ def main() -> None:
         layout="wide",
         initial_sidebar_state="expanded",
     )
-    inject_dark_optics_css()
+    if "theme" not in st.session_state:
+        st.session_state["theme"] = "light"
+    with st.sidebar:
+        is_dark = st.toggle(
+            "Mode gelap lembut",
+            value=st.session_state["theme"] == "dark",
+            help="Gunakan ungu plum lembut, bukan hitam penuh.",
+        )
+    st.session_state["theme"] = "dark" if is_dark else "light"
+    inject_theme_css(st.session_state["theme"])
 
     specs = model_registry.list_available_models(ckpt_root=CKPT_ROOT, config_root=CONFIG_ROOT)
     specs_by_key = {s.key: s for s in specs}
@@ -215,8 +224,15 @@ def main() -> None:
 
     uploaded_file, left_key, left_label, right_key, right_label, sc_title, sc_hyp, _ = _render_sidebar(specs, presets)
 
-    st.title("IG-NAFNet: Optical Darkroom Studio")
-    st.caption("Inspeksi langsung skenario ablasi E1-E5, tirai perbandingan 60 FPS, dan loupe 3x pixel-exact.")
+    st.title("IG-NAFNet: Cranberry Light Studio")
+    st.markdown(
+        "<div class='ig-note' style='margin-top:0'>"
+        "<div class='ig-note-kicker'>Kelompok Keranberi · Keran Ebri</div>"
+        "<div class='ig-note-title'>Pulihkan detail malam dengan cara yang lebih terang.</div>"
+        "<div class='ig-note-body'>Pilih citra, bandingkan model, lalu baca bukti performanya dalam satu alur yang rapi.</div>"
+        "</div>",
+        unsafe_allow_html=True,
+    )
 
     low_img, gt_img, source_label, source_token, load_error = _load_active_images(presets_by_id, uploaded_file)
 
@@ -314,8 +330,8 @@ def main() -> None:
                                     {
                                         "Skenario": spec.label,
                                         "Latency (ms)": f"{res['latency_ms']:.2f}",
-                                        "PSNR Uji (dB)": f"{res['psnr']:.4f}" if res["psnr"] is not None else "-",
-                                        "SSIM Uji": f"{res['ssim']:.4f}" if res["ssim"] is not None else "-",
+                        "PSNR Uji (dB)": f"{res['psnr']:.4f}" if res["psnr"] is not None else "N/A",
+                        "SSIM Uji": f"{res['ssim']:.4f}" if res["ssim"] is not None else "N/A",
                                         "FLOPs (G)": f"{meta['flops_g']:.4f}" if "flops_g" in meta else "-",
                                     }
                                 )
